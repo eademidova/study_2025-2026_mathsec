@@ -177,8 +177,8 @@ function main()
     println()
 
     println("Vizhener cipher:")
-    text = "криптография серьезная наука"
-    password = "математика"
+    text = "beautiful sunny day"
+    password = "MASTER"
     ciphered_text = vizhener_cipher(text, password)
     println("Original: ", text)
     println("Encrypted: ", ciphered_text)
