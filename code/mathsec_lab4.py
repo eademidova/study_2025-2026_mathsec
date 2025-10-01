@@ -117,3 +117,4 @@ if __name__ == "__main__":
     print(extended_nod(30, 15))
 
     print(extended_bin_nod(30, 15))
+
