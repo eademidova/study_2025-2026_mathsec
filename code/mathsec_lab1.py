@@ -40,3 +40,6 @@ if __name__ == "__main__":
     print(ciphered_text)
     ciphered_text = atbash_cipher(text)
     print(ciphered_text)
+
+    print(10**20%107)
+    print(pow(10, 20, 107))
