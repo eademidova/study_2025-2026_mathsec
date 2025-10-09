@@ -22,17 +22,17 @@ end
 
 # Функция Полларда
 function pollard(n::Int, c::Int, func_str::String)
-    # Создаем функцию из строки с помощью eval
-    func = Meta.parse(func_str) |> eval
+    # Создаем функцию из строки
+    func = Meta.parse("@eval f(x) = $func_str") |> eval
     
     a = c
     b = c
     
     while true
-        a = func(a) % n
-        b = func(func(b) % n) % n
+s        a = Base.invokelatest(func, a) % n
+        b = Base.invokelatest(func, Base.invokelatest(func, b) % n) % n
         
-        d = nod(a - b, n)
+        d = nod(abs(a - b), n)
         println("a: $a, b: $b")
         
         if d > 1 && d < n
@@ -49,7 +49,7 @@ end
 
 # Основная программа
 function main()
-    func_str = "x -> x^2 + 5"
+    func_str = "x^2 + 5"
     res = pollard(1359331, 1, func_str)
     if res !== nothing
         println("Найденный делитель: $res")

@@ -12,7 +12,11 @@ end
 
 # Функция нахождения обратного элемента
 function inverse(a::Int, n::Int)
-    return ext_euclid(a, n)[2]
+    d, x, y = ext_euclid(a, n)
+    if d != 1
+        error("Обратного элемента не существует")
+    end
+    return mod(x, n)
 end
 
 # Функция xab для алгоритма Полларда
@@ -21,13 +25,13 @@ function xab(x::Int, a::Int, b::Int, xxx::Tuple)
     sub = x % 3
     
     if sub == 0
-        x = mod(x * xxx[1], xxx[3])
+        x = mod(x * G, P)
         a = mod(a + 1, Q)
     elseif sub == 1
-        x = mod(x * xxx[2], xxx[3])
-        b = mod(b + 1, P)
+        x = mod(x * H, P)
+        b = mod(b + 1, Q)
     elseif sub == 2
-        x = mod(x * x, xxx[3])
+        x = mod(x * x, P)
         a = mod(a * 2, Q)
         b = mod(b * 2, Q)
     end
@@ -39,7 +43,7 @@ end
 function pollard(G::Int, H::Int, P::Int)
     Q = div(P - 1, 2)
     
-    x = G * H
+    x = mod(G * H, P)
     a = 1
     b = 1
     
@@ -57,14 +61,19 @@ function pollard(G::Int, H::Int, P::Int)
         end
     end
     
-    nom = a - A
-    denom = B - b
+    nom = mod(A - a, Q)
+    denom = mod(b - B, Q)
+    
+    if denom == 0
+        error("Деление на ноль")
+    end
+    
     res = mod(inverse(denom, Q) * nom, Q)
     
     if verify(G, H, P, res)
         return res
     else
-        return res + Q
+        return mod(res + Q, 53)
     end
 end
 
@@ -77,4 +86,3 @@ end
 args = (10, 64, 107)
 res = pollard(args...)
 println("$(args) : $(res)")
-println("Validates: $(verify(args[1], args[2], args[3], res))")

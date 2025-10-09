@@ -3,10 +3,10 @@
 
 ## Author
 author:
-  name: Дмитрий Сергеевич Кулябов
-  degrees: DSc
-  orcid: 0000-0002-0877-7063
-  email: kulyabov-ds@rudn.ru
+  name: Демидова Екатерина Алексеевна
+  degrees: BSc
+  orcid: 0009-0005-2255-4025
+  email: 1032259377@pfur.ru
   affiliation:
     - name: Российский университет дружбы народов
       country: Российская Федерация
@@ -14,8 +14,8 @@ author:
       city: Москва
       address: ул. Миклухо-Маклая, д. 6
 ## Title
-title: "Шаблон отчёта по лабораторной работе"
-subtitle: "Простейший вариант"
+title: "Лабораторная работа №8"
+subtitle: "Целочисленная арифметика многократной точности"
 license: "CC BY"
 ## Generic options
 lang: ru-RU
@@ -41,7 +41,7 @@ format:
     colorlinks: false
     toc-depth: 2
     lof: true # List of figures
-    lot: true # List of tables
+    lot: false # List of tables
 #### Document
     documentclass: scrreprt
     papersize: a4
@@ -64,7 +64,7 @@ format:
       \usepackage{indentfirst}
       \usepackage{float}
       \floatplacement{figure}{H}
-      \usepackage[math,RM={Scale=0.94},SS={Scale=0.94},SScon={Scale=0.94},TT={Scale=MatchLowercase,FakeStretch=0.9},DefaultFeatures={Ligatures=Common}]{plex-otf}
+      \usepackage[RM={Scale=0.94},SS={Scale=0.94},SScon={Scale=0.94},TT={Scale=MatchLowercase,FakeStretch=0.9},DefaultFeatures={Ligatures=Common}]{plex-otf}
 ### Docx output format
   docx:
     toc: true
@@ -74,44 +74,243 @@ format:
 
 # Цель работы
 
-Здесь приводится формулировка цели лабораторной работы. Формулировки цели для каждой лабораторной работы приведены в методических указаниях.
-
-Цель данного шаблона --- максимально упростить подготовку отчётов по лабораторным работам.  Модифицируя данный шаблон, студенты смогут без труда подготовить отчёт по лабораторным работам, а также познакомиться с основными возможностями разметки Markdown.
+Цель работы -- изучить и реализовать алгоритмы целочисленной арифметика многократной точности.
 
 # Задание
 
-Здесь приводится описание задания в соответствии с рекомендациями методического пособия и выданным вариантом.
+С помощью языка программирования Julia реализовать:
+
+- Алгоритм сложения неотрицательных целых чисел
+- Алгоритм вычитания неотрицательных целых чисел
+- Алгоритм умножение неотрицательных целых чисел(столбик)
+- Алгоритм умножение неотрицательных целых чисел(быстрый столбик)
+- Алгоритм деления многоразрядных целых чисел
 
 # Теоретическое введение
 
-Здесь описываются теоретические аспекты, связанные с выполнением работы.
+Julia — высокоуровневый свободный язык программирования с динамической типизацией, созданный для математических вычислений[@julialang]. Эффективен также и для написания программ общего назначения. Синтаксис языка схож с синтаксисом других математических языков, однако имеет некоторые существенные отличия.
 
-Например, в [табл. @tbl-std-dir] приведено краткое описание стандартных каталогов Unix.
-
-| Имя каталога | Описание каталога                                                                                                          |
-|--------------|----------------------------------------------------------------------------------------------------------------------------|
-| `/`          | Корневая директория, содержащая всю файловую                                                                               |
-| `/bin `      | Основные системные утилиты, необходимые как в однопользовательском режиме, так и при обычной работе всем пользователям     |
-| `/etc`       | Общесистемные конфигурационные файлы и файлы конфигурации установленных программ                                           |
-| `/home`      | Содержит домашние директории пользователей, которые, в свою очередь, содержат персональные настройки и данные пользователя |
-| `/media`     | Точки монтирования для сменных носителей                                                                                   |
-| `/root`      | Домашняя директория пользователя  `root`                                                                                   |
-| `/tmp`       | Временные файлы                                                                                                            |
-| `/usr`       | Вторичная иерархия для данных пользователя                                                                                 |
-
-: Описание некоторых каталогов файловой системы GNU Linux {#tbl-std-dir}
-
-Более подробно про Unix см. в [@tanenbaum_book_modern-os_ru; @robbins_book_bash_en; @zarrelli_book_mastering-bash_en; @newham_book_learning-bash_en].
+Для выполнения заданий была использована официальная документация Julia[@juliadoc].
 
 # Выполнение лабораторной работы
 
-Описываются проведённые действия, в качестве иллюстрации даётся ссылка на иллюстрацию ([рис. @fig-001]).
+## Алгоритм сложения неотрицательных целых чисел
 
-![V Сольвеевский конгресс (1927) «Электроны и фотоны»](image/solvay.jpg){#fig-001 width=70%}
+
+```julia
+function add(u_int::Int, v_int::Int, n::Int, b::Int)
+    u = [parse(Int, string(c)) for c in string(u_int)]
+    v = [parse(Int, string(c)) for c in string(v_int)]
+    
+    if length(u) < b
+        u = zero_extend(u, n)
+    end
+    if length(v) < b
+        v = zero_extend(v, n)
+    end
+    
+    k = 0
+    w = String[]
+    for j in n:-1:1
+        sum_val = u[j] + v[j] + k
+        w = [string(sum_val % b); w]
+        k = div(sum_val, b)
+        if j == 1 && k != 0
+            w = [string(k); w]
+        end
+    end
+    return parse(Int, join(w))
+end
+```
+
+## Алгоритм вычитания неотрицательных целых чисел
+
+
+```julia
+function sub(u_int::Int, v_int::Int, n::Int, b::Int)
+    u = [parse(Int, string(c)) for c in string(u_int)]
+    v = [parse(Int, string(c)) for c in string(v_int)]
+    if length(u) < n
+        u = zero_extend(u, n)
+    end
+    if length(v) < n
+        v = zero_extend(v, n)
+    end
+    k = 0
+    w = String[]
+    for j in n:-1:1
+        diff_val = u[j] - v[j] + k
+        if diff_val < 0
+            digit = diff_val + b
+            k = -1
+        else
+            digit = diff_val
+            k = 0
+        end
+        w = [string(digit); w]
+    end
+    start_index = 1
+    while start_index <= length(w) && w[start_index] == "0"
+        start_index += 1
+    end
+    if start_index > length(w)
+        return 0
+    else
+        return parse(Int, join(w[start_index:end]))
+    end
+end
+```
+
+## Алгоритм деления неотрицательных целых чисел(столбик)
+
+```julia
+function mul(u_int::Int, v_int::Int, b::Int)
+    u = [parse(Int, string(c)) for c in string(u_int)]
+    v = [parse(Int, string(c)) for c in string(v_int)]
+    
+    if length(u) < length(v)
+        u, v = v, u
+    end
+    
+    m = length(v)
+    n = length(u)
+    w = zeros(Int, m + n)
+    
+    for j in m:-1:1
+        if v[j] == 0
+            continue
+        else
+            i = n
+            k = 0
+            while i >= 1
+                t = u[i] * v[j] + w[i + j] + k
+                w[i + j] = t % b
+                k = div(t, b)
+                i -= 1
+            end
+            w[j] = k
+        end
+    end
+    
+    # Преобразуем массив в число, пропуская ведущие нули
+    start_index = 1
+    while start_index <= length(w) && w[start_index] == 0
+        start_index += 1
+    end
+    
+    if start_index > length(w)
+        return 0
+    else
+        return parse(Int, join(string.(w[start_index:end])))
+    end
+end
+```
+
+## Алгоритм деления неотрицательных целых чисел(быстрый столбик)
+
+```julia
+function mul_fast(u_int::Int, v_int::Int, b::Int)
+    u = [parse(Int, string(c)) for c in string(u_int)]
+    v = [parse(Int, string(c)) for c in string(v_int)]
+    
+    if length(u) < length(v)
+        u, v = v, u
+    end
+    
+    m = length(v)
+    n = length(u)
+    w = zeros(Int, m + n)
+    
+    for s in 0:(m + n - 1)
+        t = 0
+        for i in max(0, s - m + 1):min(s, n - 1)
+            j = s - i
+            if j < m
+                t += u[n - i] * v[m - j]
+            end
+        end
+        
+        w[m + n - s] += t % b
+        if s < m + n - 1
+            w[m + n - 1 - s] += div(t, b)
+        end
+    end
+    
+    return w
+end
+```
+
+## Алгоритм деления многоразрядных целых чисел
+
+```julia
+function division(u::Int, v::Int, b::Int)
+    if v == 0
+        throw(DomainError("Деление на ноль!"))
+    end
+    if u < v
+        return 0, u
+    end
+    u_digits = [parse(Int, string(c)) for c in string(u)]
+    v_digits = [parse(Int, string(c)) for c in string(v)]
+    n = length(v_digits)
+    t = length(u_digits)
+    q = zeros(Int, t - n + 1)
+    current_dividend = 0
+    for i in 1:t
+        current_dividend = current_dividend * b + u_digits[i]
+        digit = 0
+        while current_dividend >= v
+            current_dividend -= v
+            digit += 1
+        end
+        if i >= n
+            q[i - n + 1] = digit
+        end
+        if i < t
+            current_dividend = current_dividend * b
+        end
+    end
+    quotient = parse(Int, join(string.(q)))
+    remainder = current_dividend
+    return quotient, remainder
+end
+```
+
+## Тестирование
+
+Далее реализуем тестирование:
+```julia
+if abspath(PROGRAM_FILE) == @__FILE__
+    res_add = add(9, 11, 2, 10)
+    println("add(9, 11, 2, 10) = ", res_add)
+    
+    res_sub = sub(11, 9, 2, 10)
+    println("sub(11, 9, 2, 10) = ", res_sub)
+    
+    res_mul = mul(33, 9, 10)
+    println("mul(33, 9, 10) = ", res_mul)
+    
+    res_mul_fast = mul_fast(33, 9, 10)
+    println("mul_fast(33, 9, 10) = ", res_mul_fast)
+    
+    res_div = division(33, 3, 10)
+    println("div(33, 3, 10) = ", res_div)
+end
+```
+
+В результате получим следующие шифротексты([рис. @fig-001]).
+
+![Результат работы программы](image/res.png){#fig-001 width=70%}
 
 # Выводы
 
-Здесь кратко описываются итоги проделанной работы.
+С помощью языка программирования Julia реализованы:
+
+- Алгоритм сложения неотрицательных целых чисел
+- Алгоритм вычитания неотрицательных целых чисел
+- Алгоритм умножение неотрицательных целых чисел(столбик)
+- Алгоритм умножение неотрицательных целых чисел(быстрый столбик)
+- Алгоритм деления многоразрядных целых чисел
 
 # Список литературы{.unnumbered}
 
