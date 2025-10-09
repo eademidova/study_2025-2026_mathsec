@@ -3,10 +3,10 @@
 
 ## Author
 author:
-  name: Дмитрий Сергеевич Кулябов
-  degrees: DSc
-  orcid: 0000-0002-0877-7063
-  email: kulyabov-ds@rudn.ru
+  name: Демидова Екатерина Алексеевна
+  degrees: BSc
+  orcid: 0009-0005-2255-4025
+  email: 1032259377@pfur.ru
   affiliation:
     - name: Российский университет дружбы народов
       country: Российская Федерация
@@ -14,10 +14,10 @@ author:
       city: Москва
       address: ул. Миклухо-Маклая, д. 6
 ## Title
-title: Структура научной презентации
-subtitle: Простейший вариант
-license: CC BY
-date: 1970-01-01
+title: "Лабораторная работа №8"
+subtitle: "Целочисленная арифметика многократной точности"
+license: "CC BY"
+date: 2025-09-04
 ## Generic options
 lang: ru-RU
 crossref:
@@ -28,7 +28,7 @@ crossref:
 format:
 ### Pdf output format
   beamer:
-    toc: true
+    toc: false
     toc-title: Содержание
     number-sections: true
     colorlinks: false
@@ -53,180 +53,281 @@ format:
 
 # Информация
 
-## Докладчик
+# Докладчик
 
 :::::::::::::: {.columns align=center}
 ::: {.column width="70%"}
 
-  * Кулябов Дмитрий Сергеевич
-  * д.ф.-м.н., профессор
-  * профессор кафедры теории вероятностей и кибербезопасности
-  * Российский университет дружбы народов им. П. Лумумбы
-  * [kulyabov-ds@rudn.ru](mailto:kulyabov-ds@rudn.ru)
-  * <https://yamadharma.github.io/ru/>
+  * Демидова Екатерина Алексеевна
+  * студентка группы НФИмд-01-25
+  * Российский университет дружбы народов
+  * <https://github.com/eademidova>
 
 :::
 ::: {.column width="30%"}
 
-![](./image/kulyabov.jpg)
+![](./image/ava.jpg)
 
 :::
 ::::::::::::::
 
-# Вводная часть
+# Введение
 
-## Актуальность
+**Цель работы**
 
-- Важно донести результаты своих исследований до окружающих
-- Научная презентация --- рабочий инструмент исследователя
-- Необходимо создавать презентацию быстро
-- Желательна минимизация усилий для создания презентации
+Цель работы -- изучить и реализовать алгоритмы целочисленной арифметика многократной точности.
 
-## Объект и предмет исследования
+**Задачи**
 
-- Презентация как текст
-- Программное обеспечение для создания презентаций
-- Входные и выходные форматы презентаций
+С помощью языка программирования Julia реализовать:
 
-## Цели и задачи
+- Алгоритм сложения неотрицательных целых чисел
+- Алгоритм вычитания неотрицательных целых чисел
+- Алгоритм умножение неотрицательных целых чисел(столбик)
+- Алгоритм умножение неотрицательных целых чисел(быстрый столбик)
+- Алгоритм деления многоразрядных целых чисел
 
-- Создать шаблон презентации в Markdown
-- Описать алгоритм создания выходных форматов презентаций
+# Алгоритм сложения неотрицательных целых чисел
 
-## Материалы и методы
-
-- Процессор `pandoc` для входного формата Markdown
-- Результирующие форматы
-	- `pdf`
-	- `html`
-- Автоматизация процесса создания: `Makefile`
-
-# Создание презентации
-
-## Процессор `pandoc`
-
-- Pandoc: преобразователь текстовых файлов
-- Сайт: <https://pandoc.org/>
-- Репозиторий: <https://github.com/jgm/pandoc>
-
-## Формат `pdf`
-
-- Использование LaTeX
-- Пакет для презентации: [beamer](https://ctan.org/pkg/beamer)
-- Тема оформления: `metropolis`
-
-## Код для формата `pdf`
-
-```yaml
-slide_level: 2
-aspectratio: 169
-section-titles: true
-theme: metropolis
+```julia
+function add(u_int::Int, v_int::Int, n::Int, b::Int)
+    u = [parse(Int, string(c)) for c in string(u_int)]
+    v = [parse(Int, string(c)) for c in string(v_int)]
+    
+    if length(u) < b
+        u = zero_extend(u, n)
+    end
+    if length(v) < b
+        v = zero_extend(v, n)
+    end
 ```
 
-## Формат `html`
+# Алгоритм сложения неотрицательных целых чисел
 
-- Используется фреймворк [reveal.js](https://revealjs.com/)
-- Используется [тема](https://revealjs.com/themes/) `beige`
-
-## Код для формата `html`
-
-- Тема задаётся в файле `Makefile`
-
-```make
-REVEALJS_THEME = beige
+```julia
+    k = 0
+    w = String[]
+    for j in n:-1:1
+        sum_val = u[j] + v[j] + k
+        w = [string(sum_val % b); w]
+        k = div(sum_val, b)
+        if j == 1 && k != 0
+            w = [string(k); w]
+        end
+    end
+    return parse(Int, join(w))
+end
 ```
-# Результаты
 
-## Получающиеся форматы
+# Алгоритм вычитания неотрицательных целых чисел
 
-- Полученный `pdf`-файл можно демонстрировать в любой программе просмотра `pdf`
-- Полученный `html`-файл содержит в себе все ресурсы: изображения, css, скрипты
+```julia
+function sub(u_int::Int, v_int::Int, n::Int, b::Int)
+    u = [parse(Int, string(c)) for c in string(u_int)]
+    v = [parse(Int, string(c)) for c in string(v_int)]
+    if length(u) < n
+        u = zero_extend(u, n)
+    end
+    if length(v) < n
+        v = zero_extend(v, n)
+    end
+```
 
-# Элементы презентации
+# Алгоритм вычитания неотрицательных целых чисел
 
-## Актуальность
+```julia
+    k = 0
+    w = String[]
+    for j in n:-1:1
+        diff_val = u[j] - v[j] + k
+        if diff_val < 0
+            digit = diff_val + b
+            k = -1
+        else
+            digit = diff_val
+            k = 0
+        end
+        w = [string(digit); w]
+    end
+```
 
-- Даёт понять, о чём пойдёт речь
-- Следует широко и кратко описать проблему
-- Мотивировать свое исследование
-- Сформулировать цели и задачи
-- Возможна формулировка ожидаемых результатов
+# Алгоритм вычитания неотрицательных целых чисел
 
-## Цели и задачи
+```julia
+    start_index = 1
+    while start_index <= length(w) && w[start_index] == "0"
+        start_index += 1
+    end
+    if start_index > length(w)
+        return 0
+    else
+        return parse(Int, join(w[start_index:end]))
+    end
+end
+```
 
-- Не формулируйте более 1--2 целей исследования
+# Алгоритм деления неотрицательных целых чисел(столбик)
 
-## Материалы и методы
+```julia
+function mul(u_int::Int, v_int::Int, b::Int)
+    u = [parse(Int, string(c)) for c in string(u_int)]
+    v = [parse(Int, string(c)) for c in string(v_int)]
+    
+    if length(u) < length(v)
+        u, v = v, u
+    end
+    m = length(v)
+    n = length(u)
+    w = zeros(Int, m + n)
 
-- Представляйте данные качественно
-- Количественно, только если крайне необходимо
-- Излишние детали не нужны
+```
 
-## Содержание исследования
+# Алгоритм деления неотрицательных целых чисел(столбик)
 
-- Предлагаемое решение задач исследования с обоснованием
-- Основные этапы работы
+```julia
+    for j in m:-1:1
+        if v[j] == 0
+            continue
+        else
+            i = n
+            k = 0
+            while i >= 1
+                t = u[i] * v[j] + w[i + j] + k
+                w[i + j] = t % b
+                k = div(t, b)
+                i -= 1
+            end
+            w[j] = k
+        end
+    end
+```
 
-## Результаты
+# Алгоритм деления неотрицательных целых чисел(столбик)
 
-- Не нужны все результаты
-- Необходимы логические связки между слайдами
-- Необходимо показать понимание материала
+```julia
+    start_index = 1
+    while start_index <= length(w) && w[start_index] == 0
+        start_index += 1
+    end    
+    if start_index > length(w)
+        return 0
+    else
+        return parse(Int, join(string.(w[start_index:end])))
+    end
+end
+```
 
+# Алгоритм деления неотрицательных целых чисел(быстрый столбик)
 
-## Итоговый слайд
+```julia
+function mul_fast(u_int::Int, v_int::Int, b::Int)
+    u = [parse(Int, string(c)) for c in string(u_int)]
+    v = [parse(Int, string(c)) for c in string(v_int)]
+    
+    if length(u) < length(v)
+        u, v = v, u
+    end
+    
+    m = length(v)
+    n = length(u)
+    w = zeros(Int, m + n)
 
-- Запоминается последняя фраза. © Штирлиц
-- Главное сообщение, которое вы хотите донести до слушателей
-- Избегайте использовать последний слайд вида *Спасибо за внимание*
+```
 
-# Рекомендую
+# Алгоритм деления неотрицательных целых чисел(быстрый столбик)
 
-## Принцип 10/20/30
+```julia
+    for s in 0:(m + n - 1)
+        t = 0
+        for i in max(0, s - m + 1):min(s, n - 1)
+            j = s - i
+            if j < m
+                t += u[n - i] * v[m - j]
+            end
+        end
+        w[m + n - s] += t % b
+        if s < m + n - 1
+            w[m + n - 1 - s] += div(t, b)
+        end
+    end
+    return w
+end
+```
 
-  - 10 слайдов
-  - 20 минут на доклад
-  - 30 кегль шрифта
+# Алгоритм деления многоразрядных целых чисел
 
-## Связь слайдов
+```julia
+function division(u::Int, v::Int, b::Int)
+    if v == 0
+        throw(DomainError("Деление на ноль!"))
+    end
+    if u < v
+        return 0, u
+    end
+    u_digits = [parse(Int, string(c)) for c in string(u)]
+    v_digits = [parse(Int, string(c)) for c in string(v)]
+    n = length(v_digits)
+    t = length(u_digits)
+    q = zeros(Int, t - n + 1)
+    current_dividend = 0
+```
 
-::: incremental
+# Алгоритм деления многоразрядных целых чисел
 
-- Один слайд --- одна мысль
-- Нельзя ссылаться на объекты, находящиеся на предыдущих слайдах (например, на формулы)
-- Каждый слайд должен иметь заголовок
+```julia
+    for i in 1:t
+        current_dividend = current_dividend * b + u_digits[i]
+        digit = 0
+        while current_dividend >= v
+            current_dividend -= v
+            digit += 1
+        end
+        if i >= n
+            q[i - n + 1] = digit
+        end
+        if i < t
+            current_dividend = current_dividend * b
+        end
+    end
+    quotient = parse(Int, join(string.(q)))
+    remainder = current_dividend
+    return quotient, remainder
+end
+```
 
-:::
+# Тестирование
 
-## Количество сущностей
+Далее реализуем тестирование:
+```julia
+if abspath(PROGRAM_FILE) == @__FILE__
+    res_add = add(9, 11, 2, 10)
+    println("add(9, 11, 2, 10) = ", res_add)
+    res_sub = sub(11, 9, 2, 10)
+    println("sub(11, 9, 2, 10) = ", res_sub)
+    res_mul = mul(33, 9, 10)
+    println("mul(33, 9, 10) = ", res_mul)
+    res_mul_fast = mul_fast(33, 9, 10)
+    println("mul_fast(33, 9, 10) = ", res_mul_fast)
+    res_div = division(33, 3, 10)
+    println("div(33, 3, 10) = ", res_div)
+end
+```
 
-::: incremental
+# Результат
 
-- Человек может одновременно помнить $7 \pm 2$ элемента
-- При размещении информации на слайде старайтесь чтобы в сумме слайд содержал не более 5 элементов
-- Можно группировать элементы так, чтобы визуально было не более 5 групп
+![Результат работы программы](image/res.png){#fig-001 width=70%}
 
-:::
+# Выводы
 
-## Общие рекомендации
+С помощью языка программирования Julia реализованы:
 
-::: incremental
+- Алгоритм сложения неотрицательных целых чисел
+- Алгоритм вычитания неотрицательных целых чисел
+- Алгоритм умножение неотрицательных целых чисел(столбик)
+- Алгоритм умножение неотрицательных целых чисел(быстрый столбик)
+- Алгоритм деления многоразрядных целых чисел
 
-- На слайд выносится та информация, которая без зрительной опоры воспринимается хуже
-- Слайды должны дополнять или обобщать содержание выступления или его частей, а не дублировать его
-- Информация на слайдах должна быть изложена кратко, чётко и хорошо структурирована
-- Слайд не должен быть перегружен графическими изображениями и текстом
-- Не злоупотребляйте анимацией и переходами
+# Список литературы
 
-:::
-
-## Представление данных
-
-::: incremental
-
-- Лучше представить в виде схемы
-- Менее оптимально представить в виде рисунка, графика, таблицы
-- Текст используется, если все предыдущие способы отображения информации не подошли
-
-:::
+1. JuliaLang [Электронный ресурс]. 2024 JuliaLang.org contributors. URL: https: //julialang.org/ (дата обращения: 11.10.2024).
+2. Julia 1.11 Documentation [Электронный ресурс]. 2024 JuliaLang.org contributors. URL: https://docs.julialang.org/en/v1/ (дата обращения: 11.10.2024).
